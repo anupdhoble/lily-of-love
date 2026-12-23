@@ -1,0 +1,70 @@
+import { describe, expect, it } from 'vitest'
+import data from './data/translations.json'
+import stats from './data/stats.json'
+import { cleanName, lilyUrl, readDedication } from './personalization/params'
+import { SHARE_TEXT, whatsappUrl } from './sharing/share'
+import { createPetalGeometry, PETALS, updatePetalGeometry } from './three/petalGeometry'
+import { dealEntries, toRuns } from './three/textTexture'
+import type { LoveEntry } from './data/languages'
+
+const url = (to: string, from = '') => lilyUrl({ to, from }, 'https://anup.github.io', '/lily-of-love/')
+
+describe('personal links', () => {
+  it('matches the documented shape', () => {
+    expect(url('Priya', 'Anup')).toBe('https://anup.github.io/lily-of-love/lily?to=Priya&from=Anup')
+    expect(url('')).toBe('https://anup.github.io/lily-of-love/lily')
+  })
+  it.each(['Priya', 'प्रिया', 'Zoë & Łukasz', 'O’Brien + 1', '小愛 ❤️', 'a=b?c#d%20', '<b>x</b>'])('round-trips %s', (name) => {
+    expect(readDedication(new URL(url(name, name)).search)).toEqual({ to: name, from: name })
+  })
+  it('cleans hostile or sloppy names', () => {
+    expect(cleanName('  Priya \n  Sharma ')).toBe('Priya Sharma')
+    expect(cleanName('a\u202eb\u0000c')).toBe('abc')
+    expect(Array.from(cleanName('🌸'.repeat(90)))).toHaveLength(40)
+    expect(cleanName(null)).toBe('')
+  })
+  it('puts the message and full link in WhatsApp', () => {
+    expect(new URL(whatsappUrl(url('Priya', 'Anup'))).searchParams.get('text')).toBe(`${SHARE_TEXT}\n${url('Priya', 'Anup')}`)
+  })
+})
+
+describe('dataset', () => {
+  it('backs every number the site shows', () => {
+    expect(stats.entries).toBe(data.entries.length)
+    expect(stats.entries).toBeGreaterThanOrEqual(2000)
+    expect(stats.languages).toBeGreaterThan(1000)
+  })
+  it('names a language and a source for every entry, and a licence for every quotation', () => {
+    for (const [kind, language, , text, source, credit] of data.entries as unknown as [number, string, string, string, string, string?][]) {
+      expect(language && text && source).toBeTruthy()
+      expect(text).not.toMatch(/\ufffd|[\ue000-\uf8ff]/)
+      if (kind === 3) expect(credit).toBeTruthy()
+    }
+  })
+})
+
+describe('type setting', () => {
+  it('deals every entry to exactly one petal', () => {
+    const entries = Array.from({ length: 100 }, (_, i) => ({ text: String(i) }) as LoveEntry)
+    expect(dealEntries(entries, 6).flat()).toHaveLength(100)
+  })
+  it('keeps words whole and lays right-to-left text in reading order', () => {
+    expect(toRuns('Je t’aime')).toEqual(['Je', 't’aime'])
+    expect(toRuns('دوستت دارم')).toEqual(['دارم', 'دوستت'])
+  })
+})
+
+describe('petal geometry', () => {
+  const reach = (p: Float32Array) => Math.max(...Array.from({ length: p.length / 3 }, (_, i) => Math.hypot(p[i * 3], p[i * 3 + 2])))
+  it.each(PETALS.map((p, i) => [i, p] as const))('petal %i opens from a slim bud without breaking', (_, spec) => {
+    const g = createPetalGeometry(spec)
+    const position = g.attributes.position.array as Float32Array
+    expect(reach(position)).toBeLessThan(0.75)
+    for (const open of [0.25, 0.5, 0.75, 1]) {
+      updatePetalGeometry(g, spec, open)
+      expect(position.every(Number.isFinite)).toBe(true)
+      expect((g.attributes.normal.array as Float32Array).every(Number.isFinite)).toBe(true)
+    }
+    expect(reach(position)).toBeGreaterThan(1.6)
+  })
+})

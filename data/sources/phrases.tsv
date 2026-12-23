@@ -1,0 +1,239 @@
+iso	language	variety	text	origin
+eng	English		I love you	list
+eng	English	Early Modern	I love thee	editorial
+ang	Old English	historical	Iċ lufie þē	list
+sco	Scots		A luive ye	list
+deu	German		Ich liebe dich	list
+deu	German	affectionate	Ich hab dich lieb	editorial
+gsw	Alemannic German		Ich lieb dich	list
+nds	Low German		Ik leev di	list
+ltz	Luxembourgish		Ech hunn dech gär	list
+nld	Dutch		Ik hou van jou	list
+nld	Dutch	unstressed pronoun	Ik hou van je	editorial
+fry	West Frisian		Ik hâld fan dy	list
+afr	Afrikaans		Ek het jou lief	list
+ydd	Yiddish		איך האָב דיך ליב	list
+got	Gothic	historical	𐌹𐌺 𐍆𐍂𐌹𐌾𐍉 𐌸𐌿𐌺	list
+dan	Danish		Jeg elsker dig	list
+swe	Swedish		Jag älskar dig	list
+nob	Norwegian	Bokmål	Jeg elsker deg	list
+nno	Norwegian	Nynorsk	Eg elskar deg	list
+isl	Icelandic		Ég elska þig	list
+fao	Faroese		Eg elski teg	list
+fra	French		Je t’aime	list
+lou	Louisiana Creole	French-based creole	Mo laime toi	list
+hat	Haitian Creole		Mwen renmen ou	list
+spa	Spanish		Te amo	list
+spa	Spanish	affectionate	Te quiero	list
+arg	Aragonese		Te quiero	list
+ast	Asturian		Te quiero	list
+glg	Galician		Ámote	list
+por	Portuguese	Brazil	Eu te amo	list
+por	Portuguese	Portugal	Amo-te	list
+cat	Catalan		T’estimo	list
+oci	Occitan		T’aimi	list
+ita	Italian		Ti amo	list
+ita	Italian	affectionate	Ti voglio bene	editorial
+cos	Corsican	to a woman	Ti tengu cara	list
+cos	Corsican	to a man	Ti tengu caru	list
+ron	Romanian		Te iubesc	list
+lat	Latin		Te amo	list
+pap	Papiamento		Mi stima bo	list
+rmq	Caló		Te camelo	list
+ell	Greek		Σ’ αγαπώ	list
+sqi	Albanian		Të dua	list
+hye	Armenian		Ես քեզ սիրում եմ	list
+gle	Irish		Tá grá agam duit	list
+gla	Scottish Gaelic		Tha gaol agam ort	list
+gla	Scottish Gaelic	with gràdh	Tha gràdh agam dhut	list
+glv	Manx		Ta graih aym ort	list
+cym	Welsh		Dw i’n dy garu di	list
+cym	Welsh	literary contraction	Rwy’n dy garu di	list
+cor	Cornish		My a’th kar	list
+bre	Breton		Me da gar	list
+rus	Russian		Я тебя люблю	list
+rus	Russian	formal	Я вас люблю	list
+ukr	Ukrainian		Я тебе кохаю	list
+bel	Belarusian		Я цябе кахаю	list
+pol	Polish		Kocham cię	list
+ces	Czech		Miluji tě	list
+slk	Slovak		Ľúbim ťa	list
+slv	Slovenian		Ljubim te	list
+hrv	Croatian		Volim te	list
+srp	Serbian	Cyrillic script	Волим те	list
+bul	Bulgarian		Обичам те	list
+mkd	Macedonian		Те сакам	list
+lit	Lithuanian		Aš tave myliu	list
+lav	Latvian		Es tevi mīlu	list
+lav	Latvian	alternate word order	Es mīlu tevi	list
+fin	Finnish		Minä rakastan sinua	list
+fin	Finnish	pronoun dropped	Rakastan sinua	list
+est	Estonian		Ma armastan sind	list
+sme	Northern Sámi		Mun ráhkistan du	list
+hun	Hungarian		Szeretlek	list
+myv	Erzya		Вечктян	list
+mdf	Moksha		Келькте	list
+udm	Udmurt		Мон тонэ яратӥсько	list
+kpv	Komi-Zyrian		Ме тэнӧ радейта	list
+mhr	Meadow Mari		Мый тыйым йӧратем	list
+eus	Basque		Maite zaitut	list
+kat	Georgian		მიყვარხარ	list
+kat	Georgian	with pronouns	მე შენ მიყვარხარ	list
+che	Chechen		Суна хьо еза	list
+tab	Tabasaran		Узуз уву ккунжазуз	list
+tur	Turkish		Seni seviyorum	list
+aze	Azerbaijani		Səni sevirəm	list
+aze	Azerbaijani	with pronoun	Mən səni sevirəm	list
+tuk	Turkmen		Men seni söýýärin	list
+uzb	Uzbek		Men seni sevaman	list
+kaz	Kazakh		Мен сені сүйемін	list
+kir	Kyrgyz		Мен сени сүйөм	list
+tat	Tatar		Мин сине яратам	list
+bak	Bashkir		Мин һине яратам	list
+chv	Chuvash		Эпӗ сана юрататӑп	list
+kum	Kumyk		Мен сени сюемен	list
+krc	Karachay-Balkar		Мен сени сюеме	list
+kjh	Khakas		Мин сағаа хынчам	list
+cjs	Shor		Мен саға кӧленчам	list
+alt	Southern Altai		Мен сени сӱӱп јадым	list
+sah	Yakut		Мин эйиигин таптыыбын	list
+dlg	Dolgan		Мин энигин таптыыбын	list
+khk	Mongolian		Би чамд хайртай	list
+bxr	Buryat		Би шамдаа дуратайб	list
+xal	Kalmyk		Би чамд дуртав	list
+ckt	Chukchi		Гымнан гыт ы’ԓгу тыԓгыркынигыт	list
+kpy	Koryak		Гымнан гыччи ылӈу тыкулӈыги	list
+pes	Persian		دوستت دارم	list
+pes	Persian	passionate	عاشقتم	list
+tgk	Tajik		Ман туро дӯст медорам	list
+pus	Pashto		زه له تا سره مینه کوم	list
+pus	Pashto	alternate	زه ستا سره مینه لرم	list
+kmr	Kurmanji Kurdish		Ez ji te hez dikim	list
+kmr	Kurmanji Kurdish	alternate	Ez hej te dikim	list
+ara	Arabic		أحبك	list
+ara	Arabic	to a woman	أُحِبُّكِ	list
+ara	Arabic	to a man	أُحِبُّكَ	editorial
+heb	Hebrew	spoken by a man	אני אוהב אותך	list
+heb	Hebrew	spoken by a woman	אני אוהבת אותך	list
+mlt	Maltese		Inħobbok	list
+amh	Amharic	to a man	እወድሃለሁ	list
+amh	Amharic	to a woman	እወድሻለሁ	list
+amh	Amharic	romantic, to a woman	አፈቅርሻለሁ	list
+kab	Kabyle	to a woman	Ḥemmleɣ-kem	editorial
+som	Somali		Waan ku jeclahay	list
+hau	Hausa	to a woman	Ina son ki	list
+hau	Hausa	to a man	Ina son ka	editorial
+swh	Swahili		Nakupenda	list
+swh	Swahili	full present	Ninakupenda	list
+kin	Kinyarwanda		Ndagukunda	list
+nya	Chichewa		Ndimakukonda	list
+tum	Tumbuka		Nkhukutemwa	list
+sna	Shona		Ndinokuda	list
+zul	Zulu		Ngiyakuthanda	list
+xho	Xhosa		Ndiyakuthanda	list
+sot	Southern Sotho		Kea u rata	list
+tsn	Tswana		Ke a go rata	list
+lin	Lingala		Nalingi yo	list
+ewo	Ewondo		Ma ding wa	list
+yor	Yoruba		Mo nífẹ̀ẹ́ rẹ	list
+ibo	Igbo		A hụrụ m gị n’anya	list
+aka	Akan	Twi	Me dɔ wo	editorial
+ada	Adangme		I suɔ mo	list
+mos	Mooré		Mam nonga fo	list
+luo	Luo		Aheri	list
+mlg	Malagasy		Tiako ianao	list
+hin	Hindi	spoken by a man	मैं तुमसे प्यार करता हूँ	list
+hin	Hindi	spoken by a woman	मैं तुमसे प्यार करती हूँ	list
+hin	Hindi	formal, spoken by a man	मैं आपसे प्यार करता हूँ	editorial
+hin	Hindi	formal, spoken by a woman	मैं आपसे प्यार करती हूँ	editorial
+urd	Urdu	spoken by a man	میں تم سے محبت کرتا ہوں	list
+urd	Urdu	spoken by a woman	میں تم سے محبت کرتی ہوں	editorial
+urd	Urdu	formal, spoken by a man	میں آپ سے محبت کرتا ہوں	list
+urd	Urdu	with pyaar	میں تم سے پیار کرتا ہوں	list
+mar	Marathi		माझं तुझ्यावर प्रेम आहे	list
+mar	Marathi	spoken by a man	मी तुझ्यावर प्रेम करतो	list
+mar	Marathi	spoken by a woman	मी तुझ्यावर प्रेम करते	editorial
+ben	Bengali		আমি তোমাকে ভালোবাসি	list
+ben	Bengali	formal	আমি আপনাকে ভালোবাসি	editorial
+asm	Assamese		মই তোমাক ভাল পাওঁ	list
+guj	Gujarati		હું તને પ્રેમ કરું છું	list
+pan	Punjabi	spoken by a man	ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ	list
+pan	Punjabi	spoken by a woman	ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦੀ ਹਾਂ	list
+ory	Odia		ମୁଁ ତୁମକୁ ଭଲପାଏ	list
+npi	Nepali		म तिमीलाई माया गर्छु	list
+bho	Bhojpuri	romanised	ham tahara se pyar karila	list
+san	Sanskrit		त्वयि स्निह्यामि	list
+san	Sanskrit	with pronoun	अहं त्वयि स्निह्यामि	list
+sin	Sinhala		මම ඔයාට ආදරෙයි	list
+tam	Tamil		நான் உன்னைக் காதலிக்கிறேன்	list
+tel	Telugu		నేను నిన్ను ప్రేమిస్తున్నాను	list
+kan	Kannada		ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ	list
+mal	Malayalam		ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു	list
+mal	Malayalam	romantic	ഞാൻ നിന്നെ പ്രേമിക്കുന്നു	list
+bod	Tibetan		ང་ཁྱེད་རང་ལ་དགའ་པོ་ཡོད།	list
+mya	Burmese		ချစ်တယ်	list
+mya	Burmese	with object	မင်းကိုချစ်တယ်	list
+kac	Jingpho		Nang hpe ngai tsaw ra ai	list
+cmn	Mandarin Chinese	simplified characters	我爱你	list
+cmn	Mandarin Chinese	traditional characters	我愛你	list
+yue	Cantonese		我愛你	list
+jpn	Japanese		愛してる	list
+jpn	Japanese	affectionate	大好き	list
+jpn	Japanese	polite	愛しています	editorial
+kor	Korean		사랑해	list
+kor	Korean	polite	사랑해요	editorial
+kor	Korean	formal	사랑합니다	list
+kor	Korean	with pronoun	당신을 사랑해요	list
+vie	Vietnamese	man to woman	Anh yêu em	list
+vie	Vietnamese	woman to man	Em yêu anh	list
+tha	Thai	spoken by a woman	ฉันรักคุณ	list
+tha	Thai	spoken by a man	ผมรักคุณ	list
+tha	Thai	intimate	ฉันรักเธอ	list
+lao	Lao		ຂ້ອຍຮັກເຈົ້າ	list
+khm	Khmer		ខ្ញុំស្រឡាញ់អ្នក	list
+khm	Khmer	man to woman	បងស្រឡាញ់អូន	list
+khm	Khmer	woman to man	អូនស្រឡាញ់បង	list
+mww	White Hmong		Kuv hlub koj	list
+ind	Indonesian		Aku cinta kamu	list
+msa	Malay		Saya cintakan awak	list
+msa	Malay	affectionate	Saya sayang awak	list
+jav	Javanese	informal	Aku tresna karo kowe	list
+jav	Javanese	polite	Kula tresna sampeyan	list
+sun	Sundanese		Abdi bogoh ka anjeun	list
+cia	Cia-Cia		Indau pe’elu iso’o	list
+tgl	Tagalog		Mahal kita	list
+ceb	Cebuano		Gihigugma ko ikaw	list
+ceb	Cebuano	contracted pronoun	Gihigugma tika	list
+hil	Hiligaynon		Ginahigugma ko ikaw	list
+hil	Hiligaynon	affectionate	Palangga ta ka	list
+bcl	Central Bikol		Namumutan ta ka	list
+pam	Kapampangan		Kaluguran daka	list
+haw	Hawaiian		Aloha au iā ʻoe	list
+haw	Hawaiian	emphatic	Aloha wau iā ʻoe	list
+mri	Māori		Kei te aroha au ki a koe	list
+smo	Samoan		Ou te alofa ia te oe	list
+ton	Tongan		ʻOku ou ʻofa ʻia koe	list
+tah	Tahitian		Ua here vau ia oe	list
+fij	Fijian		Au domoni iko	list
+tpi	Tok Pisin		Mi lavim yu	list
+jam	Jamaican Creole		Mi love yuh	list
+mcm	Kristang		Em t’ amo’b	list
+kal	Greenlandic		Asavakkit	list
+iku	Inuktitut		ᓇᒡᓕᒋᕙᒋᑦ	list
+esu	Central Yupʼik		Kenkamken	list
+ems	Alutiiq		Qunukamken	list
+chr	Cherokee		ᎬᎨᏳᎯ	list
+nav	Navajo		Ayóóʼánííníshʼní	list
+moh	Mohawk		Konoronhkwa	list
+oji	Ojibwe		Gizaagi’in	list
+cic	Chickasaw		Chiholloli	list
+hop	Hopi		Nuʼ umi unangwaʼta	list
+grn	Guaraní		Rohayhu	list
+tpn	Tupinambá	historical	Oroaûsub	list
+que	Quechua		Qanta munani	list
+epo	Esperanto	constructed	Mi amas vin	list
+ido	Ido	constructed	Me amoras tu	list
+ina	Interlingua	constructed	Io te ama	list
+vol	Volapük	constructed	Löfob oli	list
+nov	Novial	constructed	Me ama vu	list
+jbo	Lojban	constructed	Mi do prami	list

@@ -1,6 +1,6 @@
 # Lily of Love 🌸
 
-An interactive 3D lily whose petals are typeset from words of love in 1,476 languages. Someone enters a name, a bud opens, and the flower becomes a link they can send.
+An interactive 3D flower (a lily, a lotus or a sunflower) whose petals are typeset from words of love in 1,476 languages. Someone enters a name, a bud opens, and the flower becomes a link they can send.
 
 Built with React, TypeScript, Vite, Three.js (React Three Fiber, Drei), Framer Motion and Tailwind CSS. There is no backend.
 
@@ -25,7 +25,7 @@ The workflow reads the base path and origin from your Pages settings, so project
 BASE_PATH=/lily-of-love SITE_ORIGIN=https://you.github.io npm run build
 ```
 
-Links look like `/lily?to=Priya&from=Anup`. The build writes `lily.html`, which Pages serves at `/lily` with a 200, so refreshes and link previews work. `404.html` catches other paths.
+Links look like `/lotus?to=Priya&from=Anup`, and the path picks the flower: `/lily`, `/lotus` or `/sunflower`. The build writes one page per flower (`lotus.html` answers `/lotus` with a 200), each with its own preview title and image, so refreshes and link previews work. `404.html` catches other paths.
 
 Link previews show the same card for everyone. Crawlers don't run JavaScript, so putting the recipient's name in the preview would need a server.
 
@@ -71,6 +71,13 @@ python3 scripts/data/build-fonts.py .font-cache
 | `src/personalization/` | Names and personal URLs |
 | `src/sharing/` | Web Share, WhatsApp and copy link |
 | `src/audio/` | Music synthesised in the browser |
-| `src/fallback/` | Vector lily for devices without WebGL 2 |
+| `src/fallback/` | Vector flowers for devices without WebGL 2 |
 
 Fonts are subsets of Noto, Cormorant Garamond, Great Vibes and Kalam, all under the SIL Open Font License.
+
+## Adding a flower
+
+1. Add its name and emoji to `src/flowers.ts`. That creates its link, page and wording.
+2. Describe its petals, camera and lights in `src/three/species.ts`.
+3. Give it a pigment in `src/three/petalMaterial.ts`, a centre in `src/three/hearts.tsx`, and an icon in `src/ui/FlowerPicker.tsx`.
+4. Add its 2D look in `src/fallback/FlowerFallback.tsx` and a 1200×630 preview at `public/og-<name>.jpg`.

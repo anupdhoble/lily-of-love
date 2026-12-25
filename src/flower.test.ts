@@ -1,13 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import data from './data/translations.json'
 import stats from './data/stats.json'
-import { cleanName, lilyUrl, readDedication } from './personalization/params'
-import { SHARE_TEXT, whatsappUrl } from './sharing/share'
-import { createPetalGeometry, PETALS, updatePetalGeometry } from './three/petalGeometry'
+import { cleanName, flowerUrl, readDedication } from './personalization/params'
+import { FLOWER_IDS, flowerFromPath, FLOWERS } from './flowers'
+import { shareText, whatsappUrl } from './sharing/share'
+import { createPetalGeometry, updatePetalGeometry } from './three/petalGeometry'
+import { SPECIES } from './three/species'
 import { dealEntries, toRuns } from './three/textTexture'
 import type { LoveEntry } from './data/languages'
 
-const url = (to: string, from = '') => lilyUrl({ to, from }, 'https://anup.github.io', '/lily-of-love/')
+const url = (to: string, from = '') => flowerUrl('lily', { to, from }, 'https://anup.github.io', '/lily-of-love/')
 
 describe('personal links', () => {
   it('matches the documented shape', () => {
@@ -23,8 +25,17 @@ describe('personal links', () => {
     expect(Array.from(cleanName('🌸'.repeat(90)))).toHaveLength(40)
     expect(cleanName(null)).toBe('')
   })
+  it.each(FLOWER_IDS)('remembers that the gift is a %s', (id) => {
+    const link = new URL(flowerUrl(id, { to: 'Priya', from: '' }, 'https://x.io', '/lily-of-love/'))
+    expect(flowerFromPath(link.pathname)).toBe(id)
+    expect(flowerFromPath(`${link.pathname}/`)).toBe(id)
+  })
+  it('treats the home page and unknown paths as a lily', () => {
+    expect(flowerFromPath('/lily-of-love/')).toBe('lily')
+    expect(flowerFromPath('/lily-of-love/rose')).toBe('lily')
+  })
   it('puts the message and full link in WhatsApp', () => {
-    expect(new URL(whatsappUrl(url('Priya', 'Anup'))).searchParams.get('text')).toBe(`${SHARE_TEXT}\n${url('Priya', 'Anup')}`)
+    expect(new URL(whatsappUrl(FLOWERS.lotus, url('Priya', 'Anup'))).searchParams.get('text')).toBe(`${shareText(FLOWERS.lotus)}\n${url('Priya', 'Anup')}`)
   })
 })
 
@@ -56,15 +67,17 @@ describe('type setting', () => {
 
 describe('petal geometry', () => {
   const reach = (p: Float32Array) => Math.max(...Array.from({ length: p.length / 3 }, (_, i) => Math.hypot(p[i * 3], p[i * 3 + 2])))
-  it.each(PETALS.map((p, i) => [i, p] as const))('petal %i opens from a slim bud without breaking', (_, spec) => {
+  it.each(FLOWER_IDS)('every %s petal opens from a bud without breaking', (id) => {
+   for (const spec of SPECIES[id].petals) {
     const g = createPetalGeometry(spec)
     const position = g.attributes.position.array as Float32Array
-    expect(reach(position)).toBeLessThan(0.75)
+    expect(reach(position)).toBeLessThan(0.95)
     for (const open of [0.25, 0.5, 0.75, 1]) {
       updatePetalGeometry(g, spec, open)
       expect(position.every(Number.isFinite)).toBe(true)
       expect((g.attributes.normal.array as Float32Array).every(Number.isFinite)).toBe(true)
     }
-    expect(reach(position)).toBeGreaterThan(1.6)
+    expect(reach(position)).toBeGreaterThan(id === 'lotus' ? 0.9 : 1.6)
+   }
   })
 })

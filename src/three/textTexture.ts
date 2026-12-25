@@ -1,7 +1,7 @@
 import { DataTexture, LinearFilter, LinearMipmapLinearFilter, RGFormat, UnsignedByteType } from 'three'
 import { Kind, type LoveEntry } from '../data/languages'
 import { TEXT_FONT } from '../data/textFonts'
-import { hash, outline } from './petalGeometry'
+import { hash, type Outline } from './petalGeometry'
 
 const RTL = /[\u0590-\u08ff\ufb1d-\ufeff]/
 const segmenter = typeof Intl !== 'undefined' && 'Segmenter' in Intl ? new Intl.Segmenter(undefined, { granularity: 'word' }) : null
@@ -53,7 +53,7 @@ export interface WovenPetal {
  * Sets type along the petal's veins. The result is a two-channel texture:
  * R = ink coverage, G = coverage x tint (0 rose gold … 1 white).
  */
-export function weavePetal(entries: LoveEntry[], width: number, height: number, seed: number): WovenPetal {
+export function weavePetal(entries: LoveEntry[], width: number, height: number, seed: number, outline: Outline, lanes = LINES.length): WovenPetal {
   const canvas = document.createElement('canvas')
   canvas.width = width
   canvas.height = height
@@ -82,11 +82,12 @@ export function weavePetal(entries: LoveEntry[], width: number, height: number, 
   }
 
   // Lay lines outwards from the midrib, alternating sides.
-  const total = LINES.reduce((sum, [size]) => sum + size * 1.2, 0)
+  const lines = LINES.slice(0, lanes)
+  const total = lines.reduce((sum, [size]) => sum + size * 1.2, 0)
   const scale = 0.485 / total
   let offset = 0.004
-  for (let l = 0; l < LINES.length; l++) {
-    const [size, slot] = LINES[l]
+  for (let l = 0; l < lines.length; l++) {
+    const [size, slot] = lines[l]
     const lane = size * 1.2 * scale
     for (const side of [1, -1]) drawLine(side * (offset + lane / 2) * 2, size * scale, slot, l * 2 + side)
     offset += lane

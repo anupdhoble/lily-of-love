@@ -1,10 +1,12 @@
 import { useRef, useState } from 'react'
-import { lilyUrl, type Dedication } from '../personalization/params'
-import { canShareNatively, copyLink, shareNatively, SHARE_TEXT, whatsappUrl } from '../sharing/share'
+import { FLOWERS, type FlowerId } from '../flowers'
+import { flowerUrl, type Dedication } from '../personalization/params'
+import { canShareNatively, copyLink, shareNatively, shareText, whatsappUrl } from '../sharing/share'
 import { Dialog } from './Dialog'
 
-export function ShareSheet({ dedication, onClose }: { dedication: Dedication; onClose: () => void }) {
-  const url = lilyUrl(dedication)
+export function ShareSheet({ flower, dedication, onClose }: { flower: FlowerId; dedication: Dedication; onClose: () => void }) {
+  const copyFor = FLOWERS[flower]
+  const url = flowerUrl(flower, dedication)
   const field = useRef<HTMLInputElement>(null)
   const [status, setStatus] = useState<'idle' | 'copied' | 'manual' | 'failed'>('idle')
 
@@ -14,20 +16,20 @@ export function ShareSheet({ dedication, onClose }: { dedication: Dedication; on
     setStatus('manual')
   }
   const native = async () => {
-    if ((await shareNatively(url)) === 'failed') setStatus('failed')
+    if ((await shareNatively(copyFor, url)) === 'failed') setStatus('failed')
   }
 
   return (
-    <Dialog title="Share this lily" onClose={onClose}>
-      <h2 className="font-script text-5xl leading-tight text-blush">{dedication.to ? `Send it to ${dedication.to}` : 'Send this lily'}</h2>
-      <blockquote className="mt-4 text-lg italic leading-relaxed text-white/80">{SHARE_TEXT}</blockquote>
+    <Dialog title={`Share this ${copyFor.name}`} onClose={onClose}>
+      <h2 className="font-script text-5xl leading-tight text-blush">{dedication.to ? `Send it to ${dedication.to}` : `Send this ${copyFor.name}`}</h2>
+      <blockquote className="mt-4 text-lg italic leading-relaxed text-white/80">{shareText(copyFor)}</blockquote>
       <div className="mt-6 grid gap-3">
         {canShareNatively() && <button type="button" className="primary-button" onClick={native}>Share…</button>}
-        <a className={canShareNatively() ? 'glass-button' : 'primary-button'} href={whatsappUrl(url)} target="_blank" rel="noopener noreferrer">
+        <a className={canShareNatively() ? 'glass-button' : 'primary-button'} href={whatsappUrl(copyFor, url)} target="_blank" rel="noopener noreferrer">
           <WhatsAppIcon /> Send on WhatsApp
         </a>
         <div className="flex items-stretch gap-2">
-          <input ref={field} readOnly value={url} aria-label="Link to this lily" className="field mt-0! min-w-0 flex-1 text-base!" onFocus={(e) => e.target.select()} />
+          <input ref={field} readOnly value={url} aria-label={`Link to this ${copyFor.name}`} className="field mt-0! min-w-0 flex-1 text-base!" onFocus={(e) => e.target.select()} />
           <button type="button" className="glass-button shrink-0" onClick={copy}>{status === 'copied' ? 'Copied' : 'Copy link'}</button>
         </div>
       </div>

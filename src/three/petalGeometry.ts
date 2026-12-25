@@ -1,7 +1,7 @@
 import { BufferAttribute, BufferGeometry } from 'three'
 
 /**
- * Parametric lily tepal.
+ * Parametric petal, shared by every flower.
  *   t in [0,1]  runs along the midrib, base to tip
  *   s in [-1,1] runs across the petal, edge to edge
  * The midrib is integrated from an angle profile, and each cross-section is an arc.
@@ -10,15 +10,30 @@ import { BufferAttribute, BufferGeometry } from 'three'
 export interface PetalShape {
   length: number
   halfWidth: number
+  /** Half-width at t, as a fraction of halfWidth. */
+  outline: Outline
   /** Radial scale of the closed bud; keeps the inner whorl inside the outer one. */
   budScale: number
+  /** Bulge of the closed bud, and where along the petal it peaks. */
+  budAmp: number
+  budPow: number
+  /** Distance of the petal's base from the flower's axis, closed and open. */
+  rootClosed: number
+  rootOpen: number
+  /** Angle from the axis at the base when open, and how much the petal gains by its middle. */
+  openBase: number
+  openGain: number
+  /** Cross-section curl when open, at the base, the middle and the tip. */
+  cup: [number, number, number]
   /** How far the tip curls back when open, in radians. */
   recurve: number
   ruffle: number
   phase: number
-  /** Extra mid-petal opening angle, so no two petals match. */
-  lean: number
+  /** Raised or sunken midrib, as a fraction of the lily's. */
+  groove: number
 }
+
+export type Outline = (t: number) => number
 
 export const SEG_T = 44
 export const SEG_S = 18
@@ -30,8 +45,8 @@ export const smooth = (a: number, b: number, x: number) => {
   return k * k * (3 - 2 * k)
 }
 
-/** Half-width of the petal at t, as a fraction of its maximum. */
-export const outline = (t: number) =>
+/** Lily: narrow base, broad middle, pointed tip. */
+export const lilyOutline: Outline = (t) =>
   (0.2 + 0.8 * smooth(0, 0.48, t)) * Math.pow(Math.max(0, 1 - Math.pow(t, 2.5)), 0.82)
 
 export function createPetalGeometry(shape: PetalShape): BufferGeometry {
@@ -46,7 +61,7 @@ export function createPetalGeometry(shape: PetalShape): BufferGeometry {
       const t = a / SEG_T
       const s = (b / SEG_S) * 2 - 1
       // UVs hold true surface distance, so type is never stretched near the tip.
-      uv[i * 2] = 0.5 + 0.5 * s * outline(t)
+      uv[i * 2] = 0.5 + 0.5 * s * shape.outline(t)
       uv[i * 2 + 1] = t
       st[i * 2] = s
       st[i * 2 + 1] = t
@@ -70,7 +85,7 @@ export function updatePetalGeometry(geometry: BufferGeometry, shape: PetalShape,
   const position = geometry.attributes.position as BufferAttribute
   const out = position.array as Float32Array
   const step = shape.length / SEG_T
-  let r = 0.05 * shape.budScale
+  let r = mix(shape.rootClosed, shape.rootOpen, smooth(0, 1, open))
   let y = 0
   let i = 0
   for (let a = 0; a <= SEG_T; a++) {
@@ -78,8 +93,8 @@ export function updatePetalGeometry(geometry: BufferGeometry, shape: PetalShape,
     // Tips part first, then the throat follows.
     const k = smooth(0, 1, open * 1.35 - (1 - t) * 0.35)
 
-    const closed = Math.asin(0.5 * shape.budScale * Math.cos(Math.PI * Math.pow(t, 0.86)))
-    const opened = 0.34 + (1.12 + shape.lean) * smooth(0.04, 0.62, t) + shape.recurve * smooth(0.5, 1.05, t)
+    const closed = Math.asin(shape.budAmp * shape.budScale * Math.cos(Math.PI * Math.pow(t, shape.budPow)))
+    const opened = shape.openBase + shape.openGain * smooth(0.04, 0.62, t) + shape.recurve * smooth(0.5, 1.05, t)
     const theta = mix(closed, opened, k)
     const sin = Math.sin(theta)
     const cos = Math.cos(theta)
@@ -88,9 +103,9 @@ export function updatePetalGeometry(geometry: BufferGeometry, shape: PetalShape,
       y += cos * step
     }
 
-    const w = shape.halfWidth * outline(t) * mix(1, 1.04, k) + 1e-4
+    const w = shape.halfWidth * shape.outline(t) * mix(1, 1.04, k) + 1e-4
     const wrap = Math.min(2.3, w / (r + 0.03))
-    const cup = mix(0.8, 0.42, smooth(0.05, 0.6, t)) - 0.55 * smooth(0.7, 1, t)
+    const cup = mix(mix(shape.cup[0], shape.cup[1], smooth(0.05, 0.6, t)), shape.cup[2], smooth(0.7, 1, t))
     let arc = mix(wrap, cup, k)
     if (Math.abs(arc) < 1e-3) arc = 1e-3
     const radius = w / arc
@@ -102,7 +117,7 @@ export function updatePetalGeometry(geometry: BufferGeometry, shape: PetalShape,
       const lateral = Math.sin(arc * s) * radius
       const lift =
         (1 - Math.cos(arc * s)) * radius -
-        0.026 * Math.exp(-(s * s) / 0.012) * smooth(0, 0.15, t) * (1 - t) + // midrib groove
+        0.026 * shape.groove * Math.exp(-(s * s) / 0.012) * smooth(0, 0.15, t) * (1 - t) + // midrib groove
         flutter * e * e * e * Math.sin(t * 13 + shape.phase + s * 1.6) -
         0.045 * s * (1 - k) // each petal overlaps its neighbour in the bud
       // Inner-face normal of the midrib is (-cos, sin) in the (radial, up) plane.
@@ -143,33 +158,23 @@ function computeGridNormals(geometry: BufferGeometry) {
   attr.needsUpdate = true
 }
 
+/** Lotus: broad and spoon-shaped, with a small point. */
+export const lotusOutline: Outline = (t) =>
+  (0.24 + 0.76 * smooth(0, 0.55, t)) * Math.pow(Math.max(0, 1 - Math.pow(t, 3.6)), 0.72)
+
+/** Sunflower ray: a long strap that tapers to a fine tip. */
+export const rayOutline: Outline = (t) =>
+  (0.42 + 0.58 * smooth(0, 0.42, t)) * Math.pow(Math.max(0, 1 - Math.pow(t, 2.2)), 0.78)
+
+/** Lily defaults; other shapes spread these and change what differs. */
+export const BASE_SHAPE: PetalShape = {
+  length: 1, halfWidth: 0.25, outline: lilyOutline, budScale: 1, budAmp: 0.5, budPow: 0.86, rootClosed: 0.05, rootOpen: 0.05,
+  openBase: 0.34, openGain: 1.12, cup: [0.8, 0.42, -0.13], recurve: 0.7, ruffle: 0.02, phase: 0, groove: 1,
+}
+
 /** Deterministic pseudo-random number in [0,1). */
 export const hash = (n: number) => {
   const x = Math.sin(n * 127.1 + 311.7) * 43758.5453
   return x - Math.floor(x)
 }
 
-export interface PetalSpec extends PetalShape {
-  azimuth: number
-  inner: boolean
-  /** Seconds after the bloom starts. */
-  delay: number
-}
-
-/** Three outer sepals and three broader inner petals, as in a real Lilium. */
-export const PETALS: PetalSpec[] = Array.from({ length: 6 }, (_, i) => {
-  const inner = i >= 3
-  const j = i % 3
-  return {
-    inner,
-    azimuth: (j * Math.PI * 2) / 3 + (inner ? Math.PI / 3 : 0) + (hash(i) - 0.5) * 0.1,
-    length: (inner ? 2.62 : 2.7) + (hash(i + 9) - 0.5) * 0.16,
-    halfWidth: inner ? 0.68 : 0.5,
-    budScale: inner ? 0.86 : 1.06,
-    recurve: (inner ? 0.95 : 1.2) + (hash(i + 20) - 0.5) * 0.4,
-    ruffle: inner ? 0.085 : 0.05,
-    phase: hash(i + 40) * 6.28,
-    lean: (inner ? -0.1 : 0.06) + (hash(i + 60) - 0.5) * 0.14,
-    delay: (inner ? 1.5 : 0.5) + j * 0.32,
-  }
-})

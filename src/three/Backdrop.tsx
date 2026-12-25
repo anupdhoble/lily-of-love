@@ -1,20 +1,20 @@
 import { useFrame } from '@react-three/fiber'
 import { useMemo, type RefObject } from 'react'
-import { ShaderMaterial, Vector2 } from 'three'
+import { ShaderMaterial, Vector2, Vector3 } from 'three'
 import { flowerOpen, type BloomClock } from './bloom'
 
 /** Full-screen midnight gradient with slow rose haze; warms as the flower opens. */
-export function Backdrop({ clock }: { clock: RefObject<BloomClock> }) {
+export function Backdrop({ clock, halo }: { clock: RefObject<BloomClock>; halo: [number, number, number] }) {
   const material = useMemo(
     () =>
       new ShaderMaterial({
         depthTest: false,
         depthWrite: false,
         toneMapped: false,
-        uniforms: { uTime: { value: 0 }, uOpen: { value: 0 }, uAspect: { value: new Vector2(1, 1) }, uCentre: { value: new Vector2(0.5, 0.63) } },
+        uniforms: { uTime: { value: 0 }, uOpen: { value: 0 }, uAspect: { value: new Vector2(1, 1) }, uCentre: { value: new Vector2(0.5, 0.63) }, uHalo: { value: new Vector3() } },
         vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 1.0, 1.0); }',
         fragmentShader: /* glsl */ `
-          varying vec2 vUv; uniform float uTime, uOpen; uniform vec2 uAspect, uCentre;
+          varying vec2 vUv; uniform float uTime, uOpen; uniform vec2 uAspect, uCentre; uniform vec3 uHalo;
           float h(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
           float n(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
             return mix(mix(h(i),h(i+vec2(1,0)),f.x), mix(h(i+vec2(0,1)),h(i+1.),f.x), f.y); }
@@ -27,7 +27,7 @@ export function Backdrop({ clock }: { clock: RefObject<BloomClock> }) {
             float glow = exp(-d * d * mix(7.0, 2.6, uOpen));
             c += vec3(0.085, 0.006, 0.036) * glow * (0.55 + haze * 0.9) * mix(0.75, 1.0, uOpen);
             // A soft halo sits directly behind the bloom.
-            c += vec3(0.24, 0.035, 0.085) * exp(-d * d * mix(26.0, 9.0, uOpen)) * mix(0.55, 0.6, uOpen);
+            c += uHalo * exp(-d * d * mix(26.0, 9.0, uOpen)) * mix(0.55, 0.6, uOpen);
             c += vec3(0.020, 0.005, 0.042) * smoothstep(0.35, 0.8, haze) * (1.0 - glow);
             c += (h(gl_FragCoord.xy + fract(uTime)) - 0.5) * 0.0025; // dither away banding
             gl_FragColor = vec4(max(c, 0.0), 1.0);
@@ -37,6 +37,7 @@ export function Backdrop({ clock }: { clock: RefObject<BloomClock> }) {
   )
   useFrame(({ clock: { elapsedTime }, size }) => {
     material.uniforms.uTime.value = elapsedTime
+    material.uniforms.uHalo.value.set(...halo)
     material.uniforms.uOpen.value = flowerOpen(clock.current.time)
     if (size.height <= 520 && size.width > size.height) material.uniforms.uCentre.value.set(0.28, 0.55)
     else material.uniforms.uCentre.value.set(0.5, 0.63)

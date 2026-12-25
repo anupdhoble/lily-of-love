@@ -1,3 +1,5 @@
+import type { FlowerId } from '../flowers'
+
 export interface Dedication {
   to: string
   from: string
@@ -20,11 +22,11 @@ export function readDedication(search: string): Dedication {
   return { to: cleanName(params.get('to')), from: cleanName(params.get('from')) }
 }
 
-/** Builds e.g. https://anup.github.io/lily-of-love/lily?to=Priya&from=Anup */
-export function lilyUrl({ to, from }: Dedication, origin = location.origin, base = import.meta.env.BASE_URL): string {
+/** Builds e.g. https://anup.github.io/lily-of-love/lotus?to=Priya&from=Anup */
+export function flowerUrl(flower: FlowerId, { to, from }: Dedication, origin = location.origin, base = import.meta.env.BASE_URL): string {
   const params = new URLSearchParams()
   if (to) params.set('to', to)
   if (from) params.set('from', from)
   const query = params.toString()
-  return `${origin}${base}lily${query ? `?${query}` : ''}`
+  return `${origin}${base}${flower}${query ? `?${query}` : ''}`
 }

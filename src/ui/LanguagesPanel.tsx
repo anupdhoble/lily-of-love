@@ -32,7 +32,7 @@ export function LanguagesPanel({ onClose }: { onClose: () => void }) {
   )
 
   return (
-    <Dialog title="The languages in this lily" onClose={onClose} wide>
+    <Dialog title="The languages in this flower" onClose={onClose} wide>
       <h2 className="font-script text-5xl leading-tight text-blush">Every word on the petals</h2>
       <p className="mt-2 text-lg leading-relaxed text-white/80">
         {n(stats.entries)} entries from {n(stats.languages)} languages, copied from published sources apart from {n(stats.editorial)} added in editorial review. {n(stats.phrases)} of them, in{' '}

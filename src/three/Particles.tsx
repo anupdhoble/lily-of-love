@@ -6,7 +6,7 @@ import {
 } from 'three'
 import { Kind, loadEntries } from '../data/languages'
 import { flowerOpen, type BloomClock } from './bloom'
-import { createPetalGeometry, hash, updatePetalGeometry, type PetalShape } from './petalGeometry'
+import { BASE_SHAPE, createPetalGeometry, hash, updatePetalGeometry, type PetalShape } from './petalGeometry'
 import { loadTextFonts, TEXT_FONT } from '../data/textFonts'
 
 interface Props {
@@ -170,10 +170,10 @@ export function FloatingWords({ clock, count, calm }: Props) {
   return mesh ? <primitive object={mesh} /> : null
 }
 
-const FALLEN: PetalShape = { length: 0.34, halfWidth: 0.1, budScale: 1, recurve: 0.5, ruffle: 0.01, phase: 2, lean: -0.4 }
+const FALLEN: PetalShape = { ...BASE_SHAPE, length: 0.34, halfWidth: 0.1, recurve: 0.5, ruffle: 0.01, phase: 2, openGain: 0.72 }
 
 /** A handful of loose petals drifting down past the flower. */
-export function FallingPetals({ clock, count, calm }: Props) {
+export function FallingPetals({ clock, count, calm, color }: Props & { color: string }) {
   const mesh = useRef<InstancedMesh>(null)
   const geometry = useMemo(() => {
     const g = createPetalGeometry(FALLEN)
@@ -197,7 +197,7 @@ export function FallingPetals({ clock, count, calm }: Props) {
   })
   return (
     <instancedMesh ref={mesh} args={[geometry, undefined, count]} frustumCulled={false}>
-      <meshStandardMaterial color="#ef7fa6" emissive="#7a1238" emissiveIntensity={0.4} roughness={0.6} side={DoubleSide} />
+      <meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.16} roughness={0.6} side={DoubleSide} />
     </instancedMesh>
   )
 }

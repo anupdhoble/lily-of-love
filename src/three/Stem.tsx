@@ -1,7 +1,7 @@
 import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import { BufferAttribute, BufferGeometry, Color, DoubleSide, Group, MeshStandardMaterial, Vector3 } from 'three'
-import { createPetalGeometry, updatePetalGeometry, type PetalShape } from './petalGeometry'
+import { BASE_SHAPE, createPetalGeometry, updatePetalGeometry, type PetalShape } from './petalGeometry'
 
 const ROWS = 40
 const RING = 10
@@ -32,7 +32,7 @@ export class StemPath {
   }
 
   /** `tilt` is the flower head's rotation about X. */
-  update(tilt: number) {
+  update(tilt: number, thickness = 1) {
     this.p[1].set(0, -Math.cos(tilt), -Math.sin(tilt)).multiplyScalar(1.5)
     const pos = this.geometry.attributes.position as BufferAttribute
     const nor = this.geometry.attributes.normal as BufferAttribute
@@ -46,7 +46,7 @@ export class StemPath {
       // The stem lies close to the YZ plane, so X is a stable reference.
       up.crossVectors(tan, side.set(1, 0, 0)).normalize()
       side.crossVectors(up, tan)
-      const r = 0.062 + 0.05 * Math.exp(-k * 26) + 0.02 * k
+      const r = (0.062 + 0.05 * Math.exp(-k * 26) + 0.02 * k) * thickness
       for (let b = 0; b <= RING; b++, i++) {
         const w = (b / RING) * Math.PI * 2
         n.copy(side).multiplyScalar(Math.cos(w)).addScaledVector(up, Math.sin(w))
@@ -58,12 +58,12 @@ export class StemPath {
   }
 }
 
-const LEAF: PetalShape = { length: 2.1, halfWidth: 0.23, budScale: 1, recurve: 0.7, ruffle: 0.02, phase: 1, lean: -0.5 }
-const BUD: PetalShape = { length: 1.35, halfWidth: 0.36, budScale: 1, recurve: 0, ruffle: 0, phase: 0, lean: 0 }
+const LEAF: PetalShape = { ...BASE_SHAPE, length: 2.1, halfWidth: 0.23, phase: 1, openGain: 0.62 }
+const BUD: PetalShape = { ...BASE_SHAPE, length: 1.35, halfWidth: 0.36, ruffle: 0 }
 // [position on stem, azimuth, scale]
 const LEAVES = [[0.42, 0.5, 0.8], [0.5, 2.7, 0.95], [0.6, 5.5, 1.05], [0.7, 1.5, 1.1], [0.8, 3.6, 1.15], [0.66, 3.3, 0.9]]
 
-export function Stem({ path }: { path: StemPath }) {
+export function LilyStem({ path }: { path: StemPath }) {
   const leaves = useRef<Group>(null)
   const { leaf, bud, green, leafMat, budMat } = useMemo(() => {
     const leaf = createPetalGeometry(LEAF)

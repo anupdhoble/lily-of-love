@@ -6,11 +6,14 @@ import { useEffect, useRef, useState } from 'react'
 import { type DirectionalLight, HalfFloatType, type PerspectiveCamera, type PointLight } from 'three'
 import { Backdrop } from './Backdrop'
 import { advance, createClock, flowerOpen, NAME_AT, type BloomClock } from './bloom'
-import { Lily } from './Lily'
+import { FLOWERS, type FlowerId } from '../flowers'
+import { Flower } from './Flower'
 import { FallingPetals, FloatingWords, Sparkles } from './Particles'
 import { reducedMotion, type Quality } from './quality'
+import { SPECIES, type Species } from './species'
 
 interface Props {
+  flower: FlowerId
   quality: Quality
   blooming: boolean
   onReady: () => void
@@ -18,11 +21,12 @@ interface Props {
   onLost: () => void
 }
 
-export default function Scene({ quality, blooming, onReady, onBloomed, onLost }: Props) {
+export default function Scene({ flower, quality, blooming, onReady, onBloomed, onLost }: Props) {
   const clock = useRef<BloomClock>(createClock())
   const keyLight = useRef<DirectionalLight>(null)
   const [dpr, setDpr] = useState(() => Math.min(devicePixelRatio, quality.maxDpr))
   const [calm] = useState(reducedMotion)
+  const species = SPECIES[flower]
 
   return (
     <Canvas
@@ -30,40 +34,43 @@ export default function Scene({ quality, blooming, onReady, onBloomed, onLost }:
       shadows="percentage"
       camera={{ fov: 32, position: [0, 0.6, 11], near: 0.1, far: 60 }}
       gl={{ antialias: false, powerPreference: 'high-performance', stencil: false }}
-      onCreated={({ gl }) => gl.domElement.addEventListener('webglcontextlost', onLost, { once: true })}
-      aria-label="An interactive pink lily whose petals are covered in words of love. Drag to turn it."
+      onCreated={({ gl }) => {
+        gl.localClippingEnabled = true // the pond hides the stem below the water line
+        gl.domElement.addEventListener('webglcontextlost', onLost, { once: true })
+      }}
+      aria-label={`${FLOWERS[flower].description} whose petals are covered in words of love. Drag to turn it.`}
       role="img"
     >
       <PerformanceMonitor flipflops={3} onDecline={() => setDpr((d) => Math.max(1, d * 0.8))} />
       <Timeline clock={clock} blooming={blooming} calm={calm} onBloomed={onBloomed} />
-      <Framing />
+      <Framing species={species} />
       {import.meta.env.DEV && <DevHandle clock={clock} />}
-      <Backdrop clock={clock} />
+      <Backdrop clock={clock} halo={species.halo} />
 
-      <hemisphereLight args={['#ffd3e4', '#2a0d3c', 0.28]} />
+      <hemisphereLight args={[species.sky[0], '#2a0d3c', 0.28]} />
       <directionalLight
-        ref={keyLight} position={[3.4, 5.4, 5.0]} intensity={3.1} color="#fff0ea" castShadow
+        ref={keyLight} position={[3.4, 5.4, 5.0]} intensity={3.1} color={species.sun} castShadow
         shadow-mapSize={[quality.shadowMap, quality.shadowMap]} shadow-bias={-0.0006} shadow-normalBias={0.035} shadow-radius={5} shadow-intensity={0.72}
       >
         <orthographicCamera attach="shadow-camera" args={[-3.6, 3.6, 3.6, -3.6, 0.5, 16]} />
       </directionalLight>
-      <spotLight position={[-4.5, 3.4, -4.2]} angle={0.7} penumbra={1} decay={0} intensity={4.6} color="#ff4f9a" />
-      <spotLight position={[4.6, -1.2, -3.4]} angle={0.7} penumbra={1} decay={0} intensity={1.7} color="#8a5bff" />
-      <HeartLight clock={clock} />
+      <spotLight position={[-4.5, 3.4, -4.2]} angle={0.7} penumbra={1} decay={0} intensity={4.6} color={species.rim[0]} />
+      <spotLight position={[4.6, -1.2, -3.4]} angle={0.7} penumbra={1} decay={0} intensity={1.7} color={species.rim[1]} />
+      <HeartLight clock={clock} color={species.heart} />
 
-      <Environment resolution={quality.tier === 'high' ? 128 : 64} frames={1}>
+      <Environment key={`sky-${flower}`} resolution={quality.tier === 'high' ? 128 : 64} frames={1}>
         <color attach="background" args={['#12061c']} />
-        <Lightformer intensity={2.2} color="#ffe6ee" position={[2, 4, 4]} scale={[5, 3, 1]} />
-        <Lightformer intensity={1.6} color="#ff6fae" position={[-5, 1, -1]} scale={[3, 6, 1]} />
+        <Lightformer intensity={2.2} color={species.sky[0]} position={[2, 4, 4]} scale={[5, 3, 1]} />
+        <Lightformer intensity={1.6} color={species.sky[1]} position={[-5, 1, -1]} scale={[3, 6, 1]} />
         <Lightformer intensity={1.1} color="#7a4bd8" position={[4, -2, -4]} scale={[5, 4, 1]} />
       </Environment>
 
-      <Lily clock={clock} quality={quality} keyLight={keyLight} calm={calm} onReady={onReady} />
+      <Flower key={flower} flower={flower} clock={clock} quality={quality} keyLight={keyLight} calm={calm} onReady={onReady} />
       <Sparkles clock={clock} count={quality.sparkles} calm={calm} />
       <FloatingWords clock={clock} count={quality.words} calm={calm} />
-      <FallingPetals clock={clock} count={quality.fallingPetals} calm={calm} />
+      <FallingPetals color={species.fallen} clock={clock} count={quality.fallingPetals} calm={calm} />
 
-      <OrbitControls makeDefault enablePan={false} enableDamping dampingFactor={0.05} rotateSpeed={0.55} minPolarAngle={0.45} maxPolarAngle={2.05} zoomSpeed={0.6} />
+      <OrbitControls makeDefault enablePan={false} enableDamping dampingFactor={0.05} rotateSpeed={0.55} minPolarAngle={0.45} maxPolarAngle={species.maxPolar} zoomSpeed={0.6} />
 
       <EffectComposer multisampling={quality.msaa} frameBufferType={HalfFloatType}>
         <Bloom mipmapBlur intensity={0.95} luminanceThreshold={0.62} luminanceSmoothing={0.3} radius={0.72} levels={quality.tier === 'high' ? 7 : 5} />
@@ -99,19 +106,20 @@ function DevHandle({ clock }: { clock: React.RefObject<BloomClock> }) {
 }
 
 /** Light that wells up from the throat as the bud opens. */
-function HeartLight({ clock }: { clock: React.RefObject<BloomClock> }) {
+function HeartLight({ clock, color }: { clock: React.RefObject<BloomClock>; color: string }) {
   const ref = useRef<PointLight>(null)
   useFrame(() => {
     const open = flowerOpen(clock.current.time)
     ref.current!.intensity = 0.8 + Math.sin(open * Math.PI) * 5
   })
-  return <pointLight ref={ref} position={[0, 0.9, 1.3]} color="#ff9ec4" distance={5} decay={1.6} />
+  return <pointLight ref={ref} position={[0, 0.9, 1.3]} color={color} distance={5} decay={1.6} />
 }
 
 /** Fits the open flower to any aspect ratio and lifts it clear of the text below. */
-function Framing() {
+function Framing({ species }: { species: Species }) {
   const camera = useThree((s) => s.camera) as PerspectiveCamera
   const size = useThree((s) => s.size)
+  const framed = useRef<Species>(null)
   const controls = useThree((s) => s.controls) as unknown as { minDistance: number; maxDistance: number } | null
   useEffect(() => {
     const aspect = size.width / size.height
@@ -119,14 +127,17 @@ function Framing() {
     // Matches the CSS that moves the text beside the flower on phones held sideways.
     const beside = size.height <= 520 && aspect > 1
     const half = Math.tan((camera.fov * Math.PI) / 360)
-    // Units the flower needs: about 4.7 wide, and 4.7 tall within the part of the screen above the text.
-    const distance = Math.max(4.7 / (2 * half * aspect), 4.7 / (2 * half * (beside ? 0.86 : portrait ? 0.6 : 0.68))) + 0.6
+    // Units the flower needs: its span across, and the same height within the part of the screen above the text.
+    const distance = Math.max(species.span / (2 * half * aspect), species.span / (2 * half * (beside ? 0.86 : portrait ? 0.6 : 0.68))) + 0.6
+    // A new flower starts from its own best angle; a resize keeps the visitor's.
+    if (framed.current !== species) camera.position.set(...species.view)
+    framed.current = species
     camera.position.setLength(distance)
     camera.aspect = aspect
     const lift = beside ? 0.05 : portrait ? 0.13 : 0.14
     camera.setViewOffset(size.width, size.height, beside ? size.width * 0.22 : 0, size.height * lift, size.width, size.height)
     camera.updateProjectionMatrix()
     if (controls) Object.assign(controls, { minDistance: distance * 0.32, maxDistance: distance * 1.35 })
-  }, [camera, size, controls])
+  }, [camera, size, controls, species])
   return null
 }

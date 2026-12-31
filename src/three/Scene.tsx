@@ -1,7 +1,7 @@
 import { Environment, Lightformer, OrbitControls, PerformanceMonitor } from '@react-three/drei'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Bloom, EffectComposer, ToneMapping, Vignette } from '@react-three/postprocessing'
-import { ToneMappingMode } from 'postprocessing'
+import { type EffectComposer as Composer, ToneMappingMode } from 'postprocessing'
 import { useEffect, useRef, useState } from 'react'
 import { type DirectionalLight, HalfFloatType, type PerspectiveCamera, type PointLight } from 'three'
 import { Backdrop } from './Backdrop'
@@ -10,7 +10,9 @@ import { FLOWERS, type FlowerId } from '../flowers'
 import { Flower } from './Flower'
 import { FallingPetals, FloatingWords, Sparkles } from './Particles'
 import { reducedMotion, type Quality } from './quality'
-import { SPECIES, type Species } from './species'
+import { Snapshot } from './Snapshot'
+import { fitDistance, SPECIES, type Species } from './species'
+import type { Snap } from '../wallpaper/wallpaper'
 
 interface Props {
   flower: FlowerId
@@ -19,11 +21,14 @@ interface Props {
   onReady: () => void
   onBloomed: () => void
   onLost: () => void
+  /** Filled with a function that photographs the flower. */
+  snap: React.RefObject<Snap | null>
 }
 
-export default function Scene({ flower, quality, blooming, onReady, onBloomed, onLost }: Props) {
+export default function Scene({ flower, quality, blooming, onReady, onBloomed, onLost, snap }: Props) {
   const clock = useRef<BloomClock>(createClock())
   const keyLight = useRef<DirectionalLight>(null)
+  const composer = useRef<Composer>(null)
   const [dpr, setDpr] = useState(() => Math.min(devicePixelRatio, quality.maxDpr))
   const [calm] = useState(reducedMotion)
   const species = SPECIES[flower]
@@ -44,6 +49,7 @@ export default function Scene({ flower, quality, blooming, onReady, onBloomed, o
       <PerformanceMonitor flipflops={3} onDecline={() => setDpr((d) => Math.max(1, d * 0.8))} />
       <Timeline clock={clock} blooming={blooming} calm={calm} onBloomed={onBloomed} />
       <Framing species={species} />
+      <Snapshot clock={clock} composer={composer} species={species} snap={snap} />
       {import.meta.env.DEV && <DevHandle clock={clock} />}
       <Backdrop clock={clock} halo={species.halo} />
 
@@ -72,7 +78,7 @@ export default function Scene({ flower, quality, blooming, onReady, onBloomed, o
 
       <OrbitControls makeDefault enablePan={false} enableDamping dampingFactor={0.05} rotateSpeed={0.55} minPolarAngle={0.45} maxPolarAngle={species.maxPolar} zoomSpeed={0.6} />
 
-      <EffectComposer multisampling={quality.msaa} frameBufferType={HalfFloatType}>
+      <EffectComposer ref={composer} multisampling={quality.msaa} frameBufferType={HalfFloatType}>
         <Bloom mipmapBlur intensity={0.95} luminanceThreshold={0.62} luminanceSmoothing={0.3} radius={0.72} levels={quality.tier === 'high' ? 7 : 5} />
         <ToneMapping mode={ToneMappingMode.NEUTRAL} />
         <Vignette offset={0.22} darkness={0.62} />
@@ -126,14 +132,14 @@ function Framing({ species }: { species: Species }) {
     const portrait = aspect < 0.8
     // Matches the CSS that moves the text beside the flower on phones held sideways.
     const beside = size.height <= 520 && aspect > 1
-    const half = Math.tan((camera.fov * Math.PI) / 360)
-    // Units the flower needs: its span across, and the same height within the part of the screen above the text.
-    const distance = Math.max(species.span / (2 * half * aspect), species.span / (2 * half * (beside ? 0.86 : portrait ? 0.6 : 0.68))) + 0.6
+    camera.aspect = aspect
+    // Its span must fit across, and within the part of the screen above the text.
+    const distance = fitDistance(species, camera, [1, beside ? 0.86 : portrait ? 0.6 : 0.68])
+    camera.userData.fit = distance
     // A new flower starts from its own best angle; a resize keeps the visitor's.
     if (framed.current !== species) camera.position.set(...species.view)
     framed.current = species
     camera.position.setLength(distance)
-    camera.aspect = aspect
     const lift = beside ? 0.05 : portrait ? 0.13 : 0.14
     camera.setViewOffset(size.width, size.height, beside ? size.width * 0.22 : 0, size.height * lift, size.width, size.height)
     camera.updateProjectionMatrix()

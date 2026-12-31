@@ -1,5 +1,5 @@
 import { AnimatePresence, MotionConfig } from 'framer-motion'
-import { Component, lazy, Suspense, useCallback, useState, type ReactNode } from 'react'
+import { Component, lazy, Suspense, useCallback, useRef, useState, type ReactNode } from 'react'
 import { useMusic } from './audio/useMusic'
 import { FlowerFallback } from './fallback/FlowerFallback'
 import { flowerFromPath, type FlowerId } from './flowers'
@@ -11,12 +11,14 @@ import { FlowerForm } from './ui/FlowerForm'
 import { Reveal } from './ui/Reveal'
 import { ShareSheet } from './ui/ShareSheet'
 import { SoundToggle } from './ui/SoundToggle'
+import { WallpaperSheet } from './ui/WallpaperSheet'
+import type { Snap } from './wallpaper/wallpaper'
 
 const Scene = lazy(() => import('./three/Scene'))
 
 /** 'folding' closes an open flower before the next one grows. */
 type Phase = 'bud' | 'folding' | 'blooming' | 'bloomed'
-type Panel = 'form' | 'share' | 'languages' | null
+type Panel = 'form' | 'share' | 'languages' | 'wallpaper' | null
 
 export default function App() {
   const [dedication, setDedication] = useState(() => readDedication(location.search))
@@ -26,6 +28,7 @@ export default function App() {
   const [ready, setReady] = useState(false)
   const [use3d, setUse3d] = useState(supportsWebGL)
   const [quality] = useState(pickQuality)
+  const snap = useRef<Snap>(null)
   const music = useMusic()
 
   const onReady = useCallback(() => setReady(true), [])
@@ -73,7 +76,7 @@ export default function App() {
           {use3d ? (
             <SceneBoundary onError={toFallback} fallback={null}>
               <Suspense fallback={null}>
-                <Scene flower={flower} quality={quality} blooming={blooming} onReady={onReady} onBloomed={onBloomed} onLost={toFallback} />
+                <Scene flower={flower} quality={quality} blooming={blooming} onReady={onReady} onBloomed={onBloomed} onLost={toFallback} snap={snap} />
               </Suspense>
             </SceneBoundary>
           ) : fallback}
@@ -82,11 +85,12 @@ export default function App() {
         <AnimatePresence mode="wait">
           {phase === 'bud' && <Intro key="intro" dedication={dedication} flower={flower} ready={ready} onFlower={choose} onBloom={bloom} onPersonalize={() => setPanel('form')} />}
           {phase === 'bloomed' && (
-            <Reveal key="reveal" flower={flower} dedication={dedication} onShare={() => setPanel('share')} onPersonalize={() => setPanel('form')} onLanguages={() => setPanel('languages')} />
+            <Reveal key="reveal" flower={flower} dedication={dedication} onShare={() => setPanel('share')} onPersonalize={() => setPanel('form')} onLanguages={() => setPanel('languages')} onWallpaper={use3d ? () => setPanel('wallpaper') : undefined} />
           )}
         </AnimatePresence>
         {panel === 'form' && <FlowerForm flower={flower} initial={phase === 'bloomed' && dedication.to ? { to: '', from: '' } : dedication} onCreate={create} onClose={close} />}
         {panel === 'share' && <ShareSheet flower={flower} dedication={dedication} onClose={close} />}
+        {panel === 'wallpaper' && use3d && <WallpaperSheet flower={flower} dedication={dedication} light={quality.tier === 'low'} snap={snap} onClose={close} />}
         {panel === 'languages' && <LanguagesPanel onClose={close} />}
       </main>
     </MotionConfig>

@@ -2,7 +2,7 @@ import { useFrame } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import {
   AdditiveBlending, BufferAttribute, BufferGeometry, CanvasTexture, DoubleSide, InstancedBufferAttribute, InstancedMesh,
-  Object3D, PlaneGeometry, ShaderMaterial, SRGBColorSpace,
+  Object3D, PlaneGeometry, ShaderMaterial, Vector2, type WebGLRenderer, SRGBColorSpace,
 } from 'three'
 import { Kind, loadEntries } from '../data/languages'
 import { flowerOpen, type BloomClock } from './bloom'
@@ -77,16 +77,18 @@ export function Sparkles({ clock, count, calm }: Props) {
   }, [count])
   useEffect(() => () => (geometry.dispose(), material.dispose()), [geometry, material])
 
-  useFrame(({ clock: { elapsedTime }, size, viewport }) => {
+  useFrame(({ clock: { elapsedTime } }) => {
     const u = material.uniforms
     u.uTime.value = calm ? 20 : elapsedTime
     u.uOpen.value = flowerOpen(clock.current.time)
     u.uBurst.value = calm ? 0 : Math.min(1, Math.max(0, (clock.current.time - 1.2) / 5))
-    u.uPixels.value = size.height * viewport.dpr * 1.6
   })
-  return <points geometry={geometry} material={material} frustumCulled={false} />
+  // Sized at draw time, so sparks keep their proportions in wallpapers too.
+  const scale = (renderer: WebGLRenderer) => void (material.uniforms.uPixels.value = renderer.getDrawingBufferSize(buffer).y * 1.6)
+  return <points geometry={geometry} material={material} frustumCulled={false} onBeforeRender={scale} />
 }
 
+const buffer = new Vector2()
 const COLS = 4
 const ROWS = 12
 

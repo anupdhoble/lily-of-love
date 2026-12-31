@@ -1,6 +1,6 @@
 import { useFrame } from '@react-three/fiber'
 import { useMemo, type RefObject } from 'react'
-import { ShaderMaterial, Vector2, Vector3 } from 'three'
+import { type PerspectiveCamera, ShaderMaterial, Vector2, Vector3 } from 'three'
 import { flowerOpen, type BloomClock } from './bloom'
 
 /** Full-screen midnight gradient with slow rose haze; warms as the flower opens. */
@@ -35,17 +35,19 @@ export function Backdrop({ clock, halo }: { clock: RefObject<BloomClock>; halo: 
       }),
     [],
   )
-  useFrame(({ clock: { elapsedTime }, size }) => {
+  useFrame(({ clock: { elapsedTime } }) => {
     material.uniforms.uTime.value = elapsedTime
     material.uniforms.uHalo.value.set(...halo)
     material.uniforms.uOpen.value = flowerOpen(clock.current.time)
-    if (size.height <= 520 && size.width > size.height) material.uniforms.uCentre.value.set(0.28, 0.55)
-    else material.uniforms.uCentre.value.set(0.5, 0.63)
-    const min = Math.min(size.width, size.height)
-    material.uniforms.uAspect.value.set(size.width / min, size.height / min)
   })
+  // Read from the camera at draw time, so the halo stays behind the flower in wallpapers of any shape too.
+  const follow = (_: unknown, __: unknown, camera: unknown) => {
+    const { aspect, view } = camera as PerspectiveCamera
+    material.uniforms.uAspect.value.set(Math.max(1, aspect), Math.max(1, 1 / aspect))
+    if (view) material.uniforms.uCentre.value.set(0.5 - view.offsetX / view.fullWidth, 0.5 + view.offsetY / view.fullHeight)
+  }
   return (
-    <mesh material={material} renderOrder={-10} frustumCulled={false}>
+    <mesh material={material} renderOrder={-10} frustumCulled={false} onBeforeRender={follow}>
       <planeGeometry args={[2, 2]} />
     </mesh>
   )

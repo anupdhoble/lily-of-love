@@ -126,6 +126,9 @@
   .field::placeholder { color: rgb(255 255 255 / 0.45); font-style: italic; }
   .field[aria-invalid='true'] { border-color: #fda4af; }
 
+  .wallpaper-frame { overflow: hidden; border: 1px solid rgb(255 199 214 / 0.3); border-radius: 0.8rem; background: rgb(11 4 22 / 0.6); }
+  .wallpaper-frame img { display: block; width: 100%; height: 100%; }
+
   .flower-picker { display: flex; justify-content: center; gap: 0.5rem; }
   .flower-picker label {
     display: flex;

@@ -138,3 +138,9 @@ export const SPECIES: Record<FlowerId, Species> = {
     sun: '#fff3c4', sky: ['#ffeeb0', '#ffb648'],
   },
 }
+
+/** Camera distance at which the open flower fits within the given share of the picture's width and height. */
+export function fitDistance(species: Species, camera: { fov: number; aspect: number }, [across, up]: [number, number]) {
+  const half = Math.tan((camera.fov * Math.PI) / 360)
+  return Math.max(species.span / (2 * half * camera.aspect * across), species.span / (2 * half * up)) + 0.6
+}

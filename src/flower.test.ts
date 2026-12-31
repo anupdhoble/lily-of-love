@@ -6,6 +6,7 @@ import { FLOWER_IDS, flowerFromPath, FLOWERS } from './flowers'
 import { shareText, whatsappUrl } from './sharing/share'
 import { createPetalGeometry, updatePetalGeometry } from './three/petalGeometry'
 import { SPECIES } from './three/species'
+import { wallpaperSize } from './wallpaper/wallpaper'
 import { dealEntries, toRuns } from './three/textTexture'
 import type { LoveEntry } from './data/languages'
 
@@ -79,5 +80,19 @@ describe('petal geometry', () => {
     }
     expect(reach(position)).toBeGreaterThan(id === 'lotus' ? 0.9 : 1.6)
    }
+  })
+})
+
+describe('wallpaper', () => {
+  const pc = { width: 1920, height: 1080, ratio: 1, touch: false, light: false }
+  it('matches the visitor’s own phone screen, whichever way it is held', () => {
+    const phone = { width: 393, height: 852, ratio: 3, touch: true, light: true }
+    expect(wallpaperSize('phone', phone)).toEqual([1179, 2556])
+    expect(wallpaperSize('phone', { ...phone, width: 852, height: 393 })).toEqual([1179, 2556])
+  })
+  it('uses standard sizes when made for another device', () => {
+    expect(wallpaperSize('phone', pc)).toEqual([1440, 3120])
+    expect(wallpaperSize('desktop', pc)).toEqual([3840, 2160])
+    expect(wallpaperSize('desktop', { ...pc, light: true })).toEqual([2560, 1440])
   })
 })

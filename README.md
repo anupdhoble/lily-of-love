@@ -71,6 +71,7 @@ python3 scripts/data/build-fonts.py .font-cache
 | `src/personalization/` | Names and personal URLs |
 | `src/sharing/` | Web Share, WhatsApp and copy link |
 | `src/audio/` | Music synthesised in the browser |
+| `src/wallpaper/`, `src/three/Snapshot.tsx` | Phone and desktop wallpapers, rendered from the live scene at full size |
 | `src/fallback/` | Vector flowers for devices without WebGL 2 |
 
 Fonts are subsets of Noto, Cormorant Garamond, Great Vibes and Kalam, all under the SIL Open Font License.

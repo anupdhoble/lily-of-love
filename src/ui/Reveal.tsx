@@ -9,9 +9,11 @@ interface Props {
   onShare: () => void
   onPersonalize: () => void
   onLanguages: () => void
+  /** Absent for the 2D flower, which has no scene to photograph. */
+  onWallpaper?: () => void
 }
 
-export function Reveal({ dedication: { to, from }, flower, onShare, onPersonalize, onLanguages }: Props) {
+export function Reveal({ dedication: { to, from }, flower, onShare, onPersonalize, onLanguages, onWallpaper }: Props) {
   return (
     <motion.section className="stage-text" aria-live="polite" initial="hidden" animate="show" exit="gone" transition={{ staggerChildren: 0.55 }}>
       <motion.h1 variants={write} className="name-text text-[clamp(2.9rem,8vmin,5rem)]">For {to || 'you'} <span className="align-[0.08em] text-[0.5em]">❤️</span></motion.h1>
@@ -23,9 +25,10 @@ export function Reveal({ dedication: { to, from }, flower, onShare, onPersonaliz
         <button type="button" className="primary-button" onClick={onShare}>Share This {FLOWERS[flower].title} ❤️</button>
         <button type="button" className="glass-button" onClick={onPersonalize}>{to ? 'Create another' : 'Create your own'}</button>
       </motion.div>
-      <motion.button variants={rise} type="button" className="text-button mt-1" onClick={onLanguages}>
-        Read what its petals say
-      </motion.button>
+      <motion.div variants={rise} className="mt-1 flex flex-wrap items-center justify-center">
+        {onWallpaper && <button type="button" className="text-button" onClick={onWallpaper}>Save as wallpaper</button>}
+        <button type="button" className="text-button" onClick={onLanguages}>Read what its petals say</button>
+      </motion.div>
     </motion.section>
   )
 }
